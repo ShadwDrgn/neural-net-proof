@@ -59,8 +59,9 @@ def main():
     parser.add_argument("--model", default="model.pt")
     args = parser.parse_args()
 
-    random.seed(7)
-    torch.manual_seed(7)
+    if not args.sample:
+        random.seed(7)
+        torch.manual_seed(7)
     net = Net()
     print("parameters:", sum(p.numel() for p in net.parameters()))
 
