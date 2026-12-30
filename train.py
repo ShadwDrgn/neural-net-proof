@@ -44,10 +44,11 @@ class Net(nn.Module):
         return self.out(torch.tanh(self.hidden(x))).view(-1, 32, CLASSES)
 
 
-def sample(net, text):
+def sample(net, text, temperature=1.0):
     ids, mask = encode([text])
     with torch.no_grad():
-        actions = Categorical(logits=net(ids, mask)[0]).sample()
+        logits = net(ids, mask)[0] / temperature
+        actions = Categorical(logits=logits).sample()
     return "".join(ALPHABET[i] for i in actions.tolist())
 
 
@@ -57,7 +58,10 @@ def main():
     parser.add_argument("--sample", action="store_true")
     parser.add_argument("--text", default="Hello, world!")
     parser.add_argument("--model", default="model.pt")
+    parser.add_argument("-t", "--temperature", type=float, default=1.0)
     args = parser.parse_args()
+    if args.temperature <= 0:
+        parser.error("temperature must be positive")
 
     if not args.sample:
         random.seed(7)
@@ -68,7 +72,7 @@ def main():
     if args.sample:
         checkpoint = torch.load(args.model, map_location="cpu", weights_only=True)
         net.load_state_dict(checkpoint["net"])
-        print(repr(sample(net, args.text)))
+        print(repr(sample(net, args.text, args.temperature)))
         return
 
     data = Path("training_data.txt")

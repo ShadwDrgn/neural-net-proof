@@ -18,6 +18,12 @@ python3 train.py --sample --text "Hello"
 
 It prints 32 characters inside quotation marks. Copy only the characters between the quotation marks.
 
+For more variation, use a higher temperature, such as `-t 2`:
+
+```bash
+python3 train.py --sample -t 2 --text "Hello"
+```
+
 ## 3. Check if those characters are in the training data
 
 Run this command, replacing `PASTE_THE_COPIED_CHARACTERS_HERE` with what you copied:
